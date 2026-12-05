@@ -687,16 +687,19 @@ var rp=function(n){return "Rp"+Math.round(n).toLocaleString("id-ID")};
 var tt;function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(function(){t.classList.remove("show")},3000)}
 
 /* WhatsApp */
-function wa(text){
+function waUrl(text){
   var n=ADMIN_WA.replace(/\D/g,"");if(n[0]==="0")n="62"+n.slice(1);
-  var q=encodeURIComponent(text),web="https://wa.me/"+n+"?text="+q;
-  if(!/Android|iPhone|iPad/i.test(navigator.userAgent)){window.open(web,"_blank","noopener");return}
-  /* HP: buka aplikasi WhatsApp langsung lewat skema whatsapp://, wa.me hanya cadangan */
-  var left=false,mark=function(){left=true};
-  document.addEventListener("visibilitychange",mark,{once:true});addEventListener("blur",mark,{once:true});addEventListener("pagehide",mark,{once:true});
-  var a=document.createElement("a");a.href="whatsapp://send?phone="+n+"&text="+q;a.style.display="none";document.body.appendChild(a);a.click();a.remove();
-  setTimeout(function(){document.removeEventListener("visibilitychange",mark);if(!left&&!document.hidden)window.open(web,"_blank","noopener")},2200)
+  return "https://wa.me/"+n+(text?"?text="+encodeURIComponent(text):"")
 }
+function wa(text){
+  var url=waUrl(text);
+  /* HP (Android & iOS, termasuk iPad): buka wa.me di tab yang sama, sistem yang membuka aplikasi WhatsApp.
+     Desktop: tab baru (WhatsApp Web / aplikasi desktop). */
+  var mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  if(mobile)location.href=url;else window.open(url,"_blank","noopener")
+}
+/* Link <a data-wa> jadi link asli, tetap jalan walau ditekan lama / klik kanan */
+document.querySelectorAll("a[data-wa]").forEach(function(a){a.href=waUrl(a.dataset.wa)});
 function order(item){wa("Halo Zan Store mau order "+item)}
 document.addEventListener("click",function(e){
   var pf=e.target.closest("[data-profile]");if(pf){e.preventDefault();openProfile();return}
